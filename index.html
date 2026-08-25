@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
+<title>俄语学习流 · Русский Flow</title>
+<style>
+:root{
+  --bg:#f7f7f9; --card:#ffffff; --text:#1b1c20; --muted:#737782;
+  --line:#e9eaf0; --accent:#4f46e5; --accent2:#eef0ff; --good:#11845b;
+  --warn:#b36b00; --shadow:0 10px 30px rgba(20,22,35,.06);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif}
+body{min-height:100vh}
+button,input{font:inherit}
+.app{max-width:720px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+.top{
+  position:sticky;top:0;z-index:20;background:rgba(247,247,249,.88);
+  backdrop-filter:blur(14px);padding:calc(12px + env(safe-area-inset-top)) 2px 10px;
+}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.3px}
+.pill{font-size:12px;color:var(--accent);background:var(--accent2);padding:7px 10px;border-radius:999px;font-weight:700}
+.hero{margin-top:10px;background:linear-gradient(145deg,#171824,#30334d);color:#fff;border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+.hero small{opacity:.72}
+.hero h2{font-size:28px;line-height:1.12;margin:8px 0 10px;letter-spacing:-.8px}
+.hero p{margin:0;opacity:.78;line-height:1.55;font-size:14px}
+.progressline{height:9px;background:rgba(255,255,255,.16);border-radius:99px;margin-top:16px;overflow:hidden}
+.progressline>div{height:100%;background:#fff;border-radius:99px;width:0%;transition:.25s}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:21px;margin-bottom:3px}
+.stat span{font-size:12px;color:var(--muted)}
+.section-title{display:flex;align-items:end;justify-content:space-between;margin:22px 3px 10px}
+.section-title h3{margin:0;font-size:17px}
+.section-title span{font-size:12px;color:var(--muted)}
+.task{background:var(--card);border-radius:20px;padding:16px;margin:10px 0;box-shadow:var(--shadow);display:flex;gap:13px;align-items:center;border:1px solid transparent}
+.task.done{opacity:.66;border-color:#d9f0e6}
+.icon{width:44px;height:44px;border-radius:14px;background:var(--accent2);display:grid;place-items:center;font-size:20px;flex:0 0 auto}
+.task main{flex:1;min-width:0}
+.task h4{margin:0 0 5px;font-size:15px}
+.task p{margin:0;font-size:12px;color:var(--muted)}
+.chev{font-size:20px;color:#a2a5ae}
+.card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin:10px 0}
+.card h3{margin:0 0 12px;font-size:18px}
+.lessonbox{padding:16px;background:#fafafd;border:1px solid var(--line);border-radius:18px;margin:12px 0}
+.ru{font-size:28px;font-weight:800;letter-spacing:.2px;margin:4px 0}
+.zh{font-size:14px;color:var(--muted);line-height:1.5}
+.note{font-size:13px;line-height:1.6;color:#555965}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.btn{border:0;border-radius:15px;padding:13px 14px;font-weight:750;cursor:pointer}
+.btn.primary{background:var(--accent);color:white}
+.btn.soft{background:var(--accent2);color:var(--accent)}
+.btn.ghost{background:#f2f3f7;color:#333}
+.btn.good{background:#eaf7f1;color:var(--good)}
+.btn.warn{background:#fff4df;color:var(--warn)}
+.speaker{border:0;background:#f1f2f7;width:44px;height:44px;border-radius:50%;font-size:19px;flex:0 0 auto}
+.flash{min-height:240px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--line);border-radius:22px;padding:20px;background:#fff}
+.flash .ru{font-size:36px}
+.hidden{display:none!important}
+.tabs{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:30;width:min(720px,100%);
+  background:rgba(255,255,255,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)
+}
+.tab{border:0;background:none;color:#8b8e97;padding:5px 3px;font-size:11px}
+.tab b{display:block;font-size:20px;margin-bottom:3px}
+.tab.active{color:var(--accent);font-weight:800}
+.view{display:none}.view.active{display:block}
+.daypick{display:flex;gap:8px;overflow:auto;padding:2px 1px 8px;scrollbar-width:none}
+.daypick::-webkit-scrollbar{display:none}
+.daybtn{border:1px solid var(--line);background:#fff;border-radius:14px;min-width:58px;padding:10px 8px;font-size:12px}
+.daybtn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.setting{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.setting:last-child{border-bottom:0}
+.segment{display:flex;background:#f1f2f6;border-radius:12px;padding:3px}
+.segment button{border:0;background:transparent;padding:7px 10px;border-radius:9px;font-size:12px}
+.segment button.active{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);font-weight:800}
+.tag{display:inline-block;font-size:11px;padding:5px 8px;border-radius:999px;background:#f1f2f6;color:#5e626d;margin-right:5px;margin-top:5px}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.footer-note{text-align:center;color:#a0a3ac;font-size:11px;margin:22px 0}
+@media(min-width:680px){
+  .app{padding-left:20px;padding-right:20px}
+  .hero{padding:26px}
+  .hero h2{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Русский Flow</h1>
+      <div class="pill" id="levelPill">A1 · 第 1 天</div>
+    </div>
+  </header>
+
+  <section id="today" class="view active">
+    <div class="hero">
+      <small id="hello">今天的俄语，不求多，只求真的记住。</small>
+      <h2 id="heroTitle">第 1 天 · 先学会读</h2>
+      <p id="heroDesc">认识第一组字母和发音，学会 5 个真正会用到的词。</p>
+      <div class="progressline"><div id="dayProgress"></div></div>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><b id="streak">1 天</b><span>连续学习</span></div>
+      <div class="stat"><b id="todayDone">0 / 5</b><span>今日任务</span></div>
+    </div>
+
+    <div class="section-title"><h3>今天怎么学</h3><span id="modeText">约 35 分钟</span></div>
+    <div id="taskList"></div>
+  </section>
+
+  <section id="learn" class="view">
+    <div class="section-title"><h3>课程</h3><span>按顺序来，不跳课</span></div>
+    <div class="daypick" id="dayPick"></div>
+    <div id="lessonContent"></div>
+  </section>
+
+  <section id="review" class="view">
+    <div class="section-title"><h3>复习</h3><span id="reviewCount">0 张待复习</span></div>
+    <div class="card" id="reviewCard"></div>
+  </section>
+
+  <section id="me" class="view">
+    <div class="section-title"><h3>我的学习</h3><span>数据只保存在本机</span></div>
+    <div class="card">
+      <div class="grid" style="margin-top:0">
+        <div class="stat" style="box-shadow:none;border:1px solid var(--line)"><b id="daysStudied">0</b><span>完成天数</span></div>
+        <div class="stat" style="box-shadow:none;border:1px solid var(--line)"><b id="wordsLearned">0</b><span>已接触词汇</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>学习设置</h3>
+      <div class="setting">
+        <div><b>每日时长</b><div class="zh">决定今天任务量</div></div>
+        <div class="segment">
+          <button data-mode="30">30 分</button>
+          <button data-mode="45">45 分</button>
+        </div>
+      </div>
+      <div class="setting">
+        <div><b>俄语语速</b><div class="zh">听不清时调慢</div></div>
+        <div class="segment">
+          <button data-rate="0.72">慢</button>
+          <button data-rate="0.9">正常</button>
+        </div>
+      </div>
+      <div class="setting">
+        <div><b>重新开始</b><div class="zh">清除本机学习记录</div></div>
+        <button class="btn ghost" id="resetBtn">清除</button>
+      </div>
+    </div>
+    <div class="footer-note">Русский Flow · 手机优先学习原型 v1</div>
+  </section>
+</div>
+
+<nav class="tabs">
+  <button class="tab active" data-view="today"><b>⌂</b>今天</button>
+  <button class="tab" data-view="learn"><b>▤</b>课程</button>
+  <button class="tab" data-view="review"><b>↻</b>复习</button>
+  <button class="tab" data-view="me"><b>◎</b>我的</button>
+</nav>
+
+<script>
+const curriculum = [
+{d:1,title:"先学会读",desc:"认识第一组字母和发音，学会 5 个真正会用到的词。",
+focus:"字母 А О У Э М Т + 第一次开口",
+lesson:[
+["А а","类似中文“啊”的 a；重读时最清楚。"],
+["О о","重读时接近 o；非重读时常弱化，后面专门学。"],
+["У у","类似“乌”的 u。"],
+["М м / Т т","和 m / t 很接近，先建立“看到就能读”的反射。"]
+],
+words:[
+["приве́т","你好","Приве́т!","你好！"],
+["да","是 / 对","Да.","对。"],
+["нет","不 / 不是","Нет.","不是。"],
+["ма́ма","妈妈","Это ма́ма.","这是妈妈。"],
+["там","那里","Он там.","他在那里。"]
+],
+speak:"连续说 3 遍：Приве́т! Да. Нет."
+},
+{d:2,title:"继续拼读",desc:"认识 И Ы Н П Б，并开始区分俄语里容易混的音。",
+focus:"И Ы Н П Б + 简单拼读",
+lesson:[
+["И и","类似“衣”的 i。"],["Ы ы","中文里没有完全对应音，舌头位置更靠后；先模仿，不要用“衣”代替。"],
+["Н н","发 n，长得像英文 H 但不是 h。"],["П п / Б б","分别接近 p / b。"]
+],
+words:[
+["имя","名字","Моё и́мя...","我的名字是……"],
+["мы","我们","Мы тут.","我们在这里。"],
+["он","他","Он там.","他在那里。"],
+["она́","她","Она́ тут.","她在这里。"],
+["банк","银行","Где банк?","银行在哪里？"]
+],
+speak:"说：Моё и́мя ...（我的名字是……）"
+},
+{d:3,title:"第一次完整句子",desc:"学习 К Д В Я，以及“这是……”和“我……”两个核心句型。",
+focus:"Это... / Я...",
+lesson:[
+["К к / Д д","接近 k / d。"],["В в","接近 v，不是英文 b。"],["Я я","常接近 ya；在辅音后还会影响软化。"],
+["Это...","最重要的入门句型之一：这是……"]
+],
+words:[
+["я","我","Я тут.","我在这里。"],
+["э́то","这 / 这是","Э́то дом.","这是房子。"],
+["дом","房子 / 家","Э́то мой дом.","这是我家。"],
+["вода́","水","Это вода́.","这是水。"],
+["где","哪里","Где вода́?","水在哪里？"]
+],
+speak:"看着周围东西说 3 次：Э́то ...（这是……）"
+},
+{d:4,title:"重音非常重要",desc:"开始理解俄语重音，不再把每个元音都读得一样。",
+focus:"重音 + О 的弱化",
+lesson:[
+["重音符号 ´","教材常用来提示重音，正常俄语书写通常不标。"],
+["вода́","重音在最后一个 а；第一个 о 会弱化，听起来更接近 a。"],
+["молоко́","三个 о 的实际听感并不一样，最后一个最清楚。"],
+["原则","新单词不要只记拼写，要连重音一起记。"]
+],
+words:[
+["хорошо́","好 / 很好","Хорошо́.","好的。"],
+["спаси́бо","谢谢","Спаси́бо!","谢谢！"],
+["пожа́луйста","请 / 不客气","Пожа́луйста.","请 / 不客气。"],
+["ко́фе","咖啡","Ко́фе, пожа́луйста.","请给我咖啡。"],
+["чай","茶","Чай, пожа́луйста.","请给我茶。"]
+],
+speak:"模拟点单：Ко́фе, пожа́луйста. Спаси́бо!"
+},
+{d:5,title:"认识自己和别人",desc:"学习“我叫……”“你叫什么？”等最实用的自我介绍。",
+focus:"自我介绍",
+lesson:[
+["Меня́ зову́т...","固定表达：我叫……"],["Как вас зову́т?","您叫什么？较礼貌。"],
+["Как тебя́ зову́т?","你叫什么？用于熟人或同龄人。"],["О́чень прия́тно.","很高兴认识你。"]
+],
+words:[
+["меня́","我（宾格形式，先整句记）","Меня́ зову́т Ли.","我叫李。"],
+["зову́т","叫作","Как вас зову́т?","您叫什么？"],
+["как","怎样 / 怎么","Как дела́?","最近怎么样？"],
+["дела́","事情 / 近况","Как дела́?","最近怎么样？"],
+["прия́тно","愉快","О́чень прия́тно.","很高兴认识你。"]
+],
+speak:"完整说：Приве́т! Меня́ зову́т ___. О́чень прия́тно."
+},
+{d:6,title:"数字与价格",desc:"开始处理现实生活里最常见的问题：多少钱？",
+focus:"1–10 + Сколько стоит?",
+lesson:[
+["Ско́лько сто́ит?","多少钱？"],["один, два, три","1、2、3"],
+["четы́ре, пять","4、5"],["六到十","шесть, семь, во́семь, де́вять, де́сять"]
+],
+words:[
+["ско́лько","多少","Ско́лько сто́ит?","多少钱？"],
+["сто́ит","价值 / 售价","Это сто́ит 100.","这个100。"],
+["оди́н","一","Оди́н, пожа́луйста.","请给我一个。"],
+["два","二","Два ко́фе.","两杯咖啡。"],
+["ру́бль","卢布","Сто рубле́й.","100卢布。"]
+],
+speak:"说：Ско́лько сто́ит? Оди́н, пожа́луйста."
+},
+{d:7,title:"第一周复盘",desc:"不急着学新语法，把前 6 天真正变成自己的东西。",
+focus:"复习周 · 听、读、说",
+lesson:[
+["目标 1","看到学过的字母能直接读。"],["目标 2","能做 20 秒自我介绍。"],
+["目标 3","能听懂 Привет / Спасибо / Где / Сколько стоит 等高频表达。"],
+["目标 4","把不会的卡片标为“困难”，让系统多安排复习。"]
+],
+words:[
+["приве́т","你好","Приве́т! Как дела́?","你好！最近怎么样？"],
+["спаси́бо","谢谢","Спаси́бо большо́е.","非常感谢。"],
+["где","哪里","Где банк?","银行在哪里？"],
+["ско́лько","多少","Ско́лько сто́ит?","多少钱？"],
+["хорошо́","好","Всё хорошо́.","一切都好。"]
+],
+speak:"不用看中文，完成：打招呼 → 自我介绍 → 问候 → 道谢。"
+},
+{d:8,title:"动词第一次登场",desc:"认识“我工作 / 我住 / 我知道”，不急着背整张变位表。",
+focus:"Я + 动词",
+lesson:[
+["Я рабо́таю.","我工作。"],["Я живу́.","我住。"],
+["Я зна́ю.","我知道。"],["Я не зна́ю.","我不知道。не = 不。"]
+],
+words:[
+["рабо́тать","工作","Я рабо́таю.","我工作。"],
+["жить","居住","Я живу́ здесь.","我住在这里。"],
+["знать","知道","Я не зна́ю.","我不知道。"],
+["здесь","这里","Я живу́ здесь.","我住在这里。"],
+["не","不","Я не зна́ю.","我不知道。"]
+],
+speak:"说 3 句关于自己：Я живу́... / Я рабо́таю... / Я не зна́ю..."
+},
+{d:9,title:"在商店里",desc:"学习“我要这个”“有没有……”等高频购物表达。",
+focus:"购物场景",
+lesson:[
+["Я хочу́ э́то.","我想要这个。"],["У вас есть...?","你们有……吗？"],
+["Дайте, пожа́луйста...","请给我……"],["Ещё","还 / 再。"]
+],
+words:[
+["хочу́","想要","Я хочу́ чай.","我想要茶。"],
+["есть","有","У вас есть вода́?","你们有水吗？"],
+["да́йте","请给","Да́йте, пожа́луйста.","请给我。"],
+["ещё","还 / 再","Ещё оди́н.","再来一个。"],
+["э́тот","这个（阳性）","Э́тот, пожа́луйста.","请给我这个。"]
+],
+speak:"模拟买东西：У вас есть вода́? Да́йте, пожа́луйста."
+},
+{d:10,title:"听不懂也能继续聊",desc:"掌握最救命的一组表达：没听懂、请重复、请慢一点。",
+focus:"沟通补救",
+lesson:[
+["Я не понима́ю.","我不明白。"],["Повтори́те, пожа́луйста.","请再说一遍。"],
+["Ме́дленнее, пожа́луйста.","请慢一点。"],["Что э́то зна́чит?","这是什么意思？"]
+],
+words:[
+["понима́ть","理解","Я понима́ю.","我明白。"],
+["повтори́ть","重复","Повтори́те, пожа́луйста.","请重复。"],
+["ме́дленно","慢","Говори́те ме́дленно.","请慢慢说。"],
+["значи́ть","意思是","Что э́то зна́чит?","这是什么意思？"],
+["что","什么","Что э́то?","这是什么？"]
+],
+speak:"连续练习：Я не понима́ю. Повтори́те, пожа́луйста. Ме́дленнее, пожа́луйста."
+}
+];
+
+// 11-30天提供轻量路线，保持软件可连续使用
+const themes = [
+["家庭与人物","家庭成员 + мой/моя"],["地点","в / на 的最初感觉"],["日常作息","现在时高频动词"],
+["时间","今天/明天/昨天"],["餐厅","点餐与数量"],["交通","去哪里、怎么去"],["第二周复盘","整合复习"],
+["过去时","昨天做了什么"],["形容词","好/大/小/新的"],["六格预热","先理解“格为什么存在”"],
+["第四格","我要/我看见……"],["第六格","在……里 / 关于……"],["第三周复盘","口语任务"],
+["第二格","没有…… / 从……来"],["第三格","给…… / 对……"],["第五格","和……一起 / 用……"],
+["方向动词预热","去 / 来"],["天气","冷热与季节"],["工作场景","同事、客户、任务"],
+["电话与消息","常用线上交流"],["第四周复盘","把句子串起来"],["综合情景","商店 + 餐厅 + 工作"],
+["A1小测","自我介绍、听读、场景口语"]
+];
+for(let i=11;i<=30;i++){
+  const t=themes[i-11]||["综合复习","巩固 A1"];
+  curriculum.push({
+    d:i,title:t[0],desc:t[1]+"。今天重点是少量输入 + 多次开口。",
+    focus:t[1],
+    lesson:[
+      ["今天目标","理解 1 个核心语法点，不追求一次学透。"],
+      ["输入","学习 5 个高频词和 2 个短句。"],
+      ["输出","至少开口说 5 次。"],
+      ["复习","优先复习前面标记为“困难”的卡片。"]
+    ],
+    words:[
+      ["сего́дня","今天","Сего́дня я рабо́таю.","我今天工作。"],
+      ["за́втра","明天","До за́втра!","明天见！"],
+      ["сейча́с","现在","Я сейча́с до́ма.","我现在在家。"],
+      ["мо́жно","可以","Мо́жно?","可以吗？"],
+      ["ну́жно","需要","Мне ну́жно э́то.","我需要这个。"]
+    ],
+    speak:"不用追求完美：用今天的词说出至少 3 个短句。"
+  });
+}
+
+const KEY="russianFlow_v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"null")||{
+  day:1, done:{}, reviews:{}, mode:30, rate:.72, firstDate:new Date().toISOString().slice(0,10)
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function cur(){return curriculum.find(x=>x.d===state.day)||curriculum[0]}
+function taskIds(day){return ["review","words","lesson","listen","speak"].map(x=>day+"_"+x)}
+function todayTasks(){
+  const c=cur(), base=[
+    ["review","↻","复习旧内容","先把昨天学过的东西唤醒","review"],
+    ["words","Aa","新词 5 个","单词 + 重音 + 例句","learn"],
+    ["lesson","▤","今日小课","只学一个核心点","learn"],
+    ["listen","◖","听力跟读","点击俄语句子反复听","learn"],
+    ["speak","●","口语挑战","最后一定要开口","learn"]
+  ];
+  return state.mode==30?base:base.concat([["extra","★","加练 10 分钟","把困难卡片再过一轮","review"]]);
+}
+function doneKey(type){return state.day+"_"+type}
+function markDone(type){
+  state.done[doneKey(type)]=true;
+  if(type==="words"){
+    cur().words.forEach(w=>{
+      const id=state.day+"_"+w[0];
+      if(!state.reviews[id]) state.reviews[id]={word:w,box:1,due:Date.now()};
+    });
+  }
+  save();renderAll();
+}
+function speak(text){
+  if(!("speechSynthesis" in window)){alert("当前浏览器不支持语音播放。");return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text.replaceAll("́",""));
+  u.lang="ru-RU";u.rate=state.rate;u.pitch=1;
+  speechSynthesis.speak(u);
+}
+function renderToday(){
+  const c=cur();document.querySelector("#levelPill").textContent=`A1 · 第 ${state.day} 天`;
+  document.querySelector("#heroTitle").textContent=`第 ${state.day} 天 · ${c.title}`;
+  document.querySelector("#heroDesc").textContent=c.desc;
+  const tasks=todayTasks(), finished=tasks.filter(t=>state.done[doneKey(t[0])]).length;
+  document.querySelector("#todayDone").textContent=`${finished} / ${tasks.length}`;
+  document.querySelector("#dayProgress").style.width=`${Math.round(finished/tasks.length*100)}%`;
+  document.querySelector("#modeText").textContent=`约 ${state.mode===30?35:45} 分钟`;
+  document.querySelector("#streak").textContent=`${Math.max(1,completedDays())} 天`;
+  const list=document.querySelector("#taskList");list.innerHTML="";
+  tasks.forEach(t=>{
+    const done=!!state.done[doneKey(t[0])];
+    const el=document.createElement("div");el.className="task"+(done?" done":"");
+    el.innerHTML=`<div class="icon">${t[1]}</div><main><h4>${done?"✓ ":""}${t[2]}</h4><p>${t[3]}</p></main><div class="chev">›</div>`;
+    el.onclick=()=>{
+      if(t[4]==="review")showView("review"); else {showView("learn");setTimeout(()=>document.querySelector("#lessonContent").scrollIntoView({behavior:"smooth"}),50)}
+    };
+    list.appendChild(el);
+  });
+}
+function completedDays(){
+  let n=0;
+  for(let d=1;d<=30;d++){
+    const types=["review","words","lesson","listen","speak"];
+    if(types.every(x=>state.done[d+"_"+x])) n++;
+  }
+  return n;
+}
+function renderLesson(){
+  const dp=document.querySelector("#dayPick");dp.innerHTML="";
+  curriculum.forEach(c=>{
+    const b=document.createElement("button");b.className="daybtn"+(c.d===state.day?" active":"");
+    b.innerHTML=`D${c.d}<br><small>${c.d===state.day?"今天":""}</small>`;
+    b.onclick=()=>{state.day=c.d;save();renderAll()};
+    dp.appendChild(b);
+  });
+  setTimeout(()=>dp.querySelector(".active")?.scrollIntoView({inline:"center",block:"nearest"}),10);
+  const c=cur(), wrap=document.querySelector("#lessonContent");
+  wrap.innerHTML=`
+    <div class="card">
+      <div class="tag">第 ${c.d} 天</div><div class="tag">${c.focus}</div>
+      <h3 style="margin-top:12px">${c.title}</h3>
+      <p class="note">${c.desc}</p>
+      ${c.lesson.map(x=>`<div class="lessonbox"><b>${x[0]}</b><div class="note" style="margin-top:6px">${x[1]}</div></div>`).join("")}
+      <button class="btn primary" onclick="markDone('lesson')">完成今日小课</button>
+    </div>
+    <div class="card">
+      <h3>今日 5 个词</h3>
+      ${c.words.map(w=>`<div class="lessonbox">
+        <div class="row"><div><div class="ru">${w[0]}</div><div class="zh">${w[1]}</div></div>
+        <button class="speaker" onclick='speak(${JSON.stringify(w[0])})'>🔊</button></div>
+        <div class="note" style="margin-top:10px"><b>${w[2]}</b><br>${w[3]}</div>
+      </div>`).join("")}
+      <button class="btn primary" onclick="markDone('words')">这 5 个词学过了</button>
+    </div>
+    <div class="card">
+      <h3>听力跟读</h3>
+      <p class="note">每句至少听 3 遍：第一遍只听，第二遍看字，第三遍跟读。</p>
+      ${c.words.slice(0,3).map(w=>`<div class="lessonbox row"><div><b>${w[2]}</b><div class="zh">${w[3]}</div></div><button class="speaker" onclick='speak(${JSON.stringify(w[2])})'>🔊</button></div>`).join("")}
+      <button class="btn primary" onclick="markDone('listen')">完成跟读</button>
+    </div>
+    <div class="card">
+      <h3>今天一定要开口</h3>
+      <div class="lessonbox"><div class="note">${c.speak}</div></div>
+      <button class="btn primary" onclick="markDone('speak')">我真的说出来了</button>
+    </div>
+  `;
+}
+function dueReviews(){
+  return Object.entries(state.reviews).filter(([id,r])=>r.due<=Date.now()).sort((a,b)=>a[1].due-b[1].due);
+}
+let reviewIndex=0, revealed=false;
+function rateReview(id,quality){
+  const r=state.reviews[id]; if(!r)return;
+  if(quality==="again"){r.box=1;r.due=Date.now()+10*60*1000}
+  if(quality==="hard"){r.box=Math.max(1,r.box);r.due=Date.now()+24*3600*1000}
+  if(quality==="good"){r.box=Math.min(5,r.box+1);r.due=Date.now()+[0,1,3,7,14,30][r.box]*24*3600*1000}
+  markDone("review"); save();reviewIndex=0;revealed=false;renderReview();
+}
+function renderReview(){
+  let arr=dueReviews();
+  document.querySelector("#reviewCount").textContent=`${arr.length} 张待复习`;
+  const box=document.querySelector("#reviewCard");
+  if(!arr.length){
+    box.innerHTML=`<div class="empty"><div style="font-size:40px">✓</div><h3>今天复习完了</h3><p>新的卡片会按间隔重复自动回来。</p></div>`;
+    return;
+  }
+  const [id,r]=arr[Math.min(reviewIndex,arr.length-1)],w=r.word;
+  box.innerHTML=`
+    <div class="flash">
+      <button class="speaker" style="margin-bottom:12px" onclick='speak(${JSON.stringify(w[0])})'>🔊</button>
+      <div class="ru">${w[0]}</div>
+      ${revealed?`<div class="zh" style="font-size:17px;margin-top:10px">${w[1]}</div><div class="note" style="margin-top:16px"><b>${w[2]}</b><br>${w[3]}</div>`:`<div class="zh">先想意思，再翻卡</div>`}
+    </div>
+    ${revealed?`<div class="row" style="margin-top:12px">
+      <button class="btn warn" onclick="rateReview('${id}','again')">忘了</button>
+      <button class="btn soft" onclick="rateReview('${id}','hard')">有点难</button>
+      <button class="btn good" onclick="rateReview('${id}','good')">记住了</button>
+    </div>`:`<button class="btn primary" style="width:100%;margin-top:12px" onclick="revealed=true;renderReview()">显示答案</button>`}
+  `;
+}
+function renderMe(){
+  document.querySelector("#daysStudied").textContent=completedDays();
+  const seen=Object.keys(state.reviews).length;
+  document.querySelector("#wordsLearned").textContent=seen;
+  document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",+b.dataset.mode===state.mode));
+  document.querySelectorAll("[data-rate]").forEach(b=>b.classList.toggle("active",Math.abs(+b.dataset.rate-state.rate)<.01));
+}
+function renderAll(){renderToday();renderLesson();renderReview();renderMe()}
+function showView(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>showView(t.dataset.view));
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{state.mode=+b.dataset.mode;save();renderAll()});
+document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{state.rate=+b.dataset.rate;save();renderAll()});
+document.querySelector("#resetBtn").onclick=()=>{
+  if(confirm("确定清除全部学习记录并从第 1 天重新开始吗？")){
+    localStorage.removeItem(KEY);location.reload();
+  }
+};
+renderAll();
+</script>
+</body>
+</html>
